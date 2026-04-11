@@ -45,7 +45,7 @@ jobs:
           - runner: ubuntu-latest
             goos: linux
             goarch: amd64
-          - runner: macos-13       # Intel — native amd64
+          - runner: macos-26-intel  # Intel — native amd64
             goos: darwin
             goarch: amd64
           - runner: macos-latest   # Apple Silicon — native arm64
@@ -110,9 +110,11 @@ jobs:
               -o "build/${BASE}.exe" \
               ./cmd/compactmapper
 
-            cd build
-            zip "${BASE}.zip" "${BASE}.exe"
-            rm "${BASE}.exe"
+            # Subshell keeps cwd at repo root so the shared `cd build` below
+            # works for all platforms. A bare `cd build` here would leave the
+            # shell inside build/, causing the second `cd build` to fail with
+            # "No such file or directory".
+            (cd build && zip "${BASE}.zip" "${BASE}.exe" && rm "${BASE}.exe")
             ARTIFACT="${BASE}.zip"
           else
             CGO_ENABLED=1 \
