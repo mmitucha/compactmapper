@@ -9,7 +9,7 @@
 - Small interfaces (1-3 methods), defined by consumer
 - Max 50 LOC per function, max 4 params (use structs)
 - Refactor duplication on 3rd occurrence (Rule of Three)
-- Explain non-obvious changes in comments
+- Explain non-obvious changes in comments (especially workarounds)
 - Readability over cleverness
 - No globals except config/constants
 
