@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - 'v*.*.*'
+    branches:
+      - ci/multiplatform-build   # temporary: remove before merging
   workflow_dispatch:
 
 permissions:
