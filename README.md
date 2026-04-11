@@ -57,6 +57,45 @@
 
 Download the latest release for your platform from the [Releases](https://github.com/yourusername/compactmapper/releases) page.
 
+| Platform | File | Notes |
+|----------|------|-------|
+| macOS arm64 | `compactmapper-*-darwin-arm64.tar.gz` | Apple Silicon |
+| macOS amd64 | `compactmapper-*-darwin-amd64.tar.gz` | Intel |
+| Linux amd64 | `compactmapper-*-linux-amd64.tar.gz` | |
+| Windows amd64 | `compactmapper-*-windows-amd64.zip` | |
+
+Each release also includes a `.DIGEST` file (sha256 checksum) per artifact and a combined `checksums.DIGEST` manifest for batch verification.
+
+**macOS / Linux — extract and run:**
+
+```bash
+tar xzf compactmapper-*-darwin-arm64.tar.gz
+./compactmapper-*-darwin-arm64
+```
+
+**Windows — extract the `.zip` and double-click** `compactmapper-*.exe`.
+
+**Verify integrity (optional):**
+
+```bash
+shasum -a 256 -c compactmapper-*-darwin-arm64.tar.gz.DIGEST
+```
+
+#### macOS Gatekeeper
+
+The binaries are ad-hoc signed (free signature, no Apple Developer certificate). macOS will allow them to run but may show a security prompt on first launch:
+
+1. Try to open the binary — macOS shows *"Apple cannot verify..."*
+2. Open **System Settings → Privacy & Security**
+3. Scroll down and click **Open Anyway**
+
+This is a one-time step per binary version. If the binary is killed immediately (`Killed: 9`) without a prompt, run:
+
+```bash
+xattr -d com.apple.quarantine ./compactmapper-*-darwin-arm64
+./compactmapper-*-darwin-arm64
+```
+
 ### Build from Source
 
 **Requirements:**
@@ -223,6 +262,28 @@ compactmapper/
 ├── Makefile
 └── README.md
 ```
+
+### macOS Code Signing
+
+Release binaries are **ad-hoc signed** in CI (`codesign --sign - --force`). This is free and prevents macOS from killing the binary with `Killed: 9`, but it does **not** replace proper Apple notarization — users still need to allow the binary once via System Settings → Privacy & Security.
+
+**Why not fully notarized?** Full notarization requires a paid Apple Developer account ($99/yr) and a multi-step upload process to Apple's notary service. Out of scope for this project.
+
+**Testing a locally built binary on macOS:**
+
+After `make build`, the local binary is unsigned. To run it without the OS killing it:
+
+```bash
+# Option 1 — ad-hoc sign (recommended, survives reboots)
+codesign --sign - --force build/compactmapper
+./build/compactmapper
+
+# Option 2 — strip quarantine attribute (for downloaded binaries only)
+xattr -d com.apple.quarantine ./compactmapper-*-darwin-arm64
+./compactmapper-*-darwin-arm64
+```
+
+Locally built binaries (via `make build`) are never quarantined by macOS, so Option 1 is usually sufficient.
 
 ### Building & Testing
 
